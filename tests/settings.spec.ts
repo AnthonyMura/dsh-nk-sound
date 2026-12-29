@@ -8,6 +8,7 @@ import {
   normalizeSettings,
   skipReason,
 } from '../src/client/settings.ts'
+import { DEFAULT_PRESET_ID, PRESET_IDS } from '../src/client/presets.ts'
 
 describe('normalizeSettings', () => {
   it('returns the defaults for missing or non-object input', () => {
@@ -36,6 +37,14 @@ describe('normalizeSettings', () => {
   it('treats only explicit false as disabled', () => {
     expect(normalizeSettings({}).enabled).toBe(true)
     expect(normalizeSettings({ enabled: false }).enabled).toBe(false)
+  })
+
+  it('keeps a known preset and falls back for an unknown one', () => {
+    expect(normalizeSettings({ preset: 'pop' }).preset).toBe('pop')
+    expect(normalizeSettings({ preset: 'loud' }).preset).toBe(DEFAULT_PRESET_ID)
+    expect(normalizeSettings({}).preset).toBe(DEFAULT_PRESET_ID)
+    expect(normalizeSettings({ preset: DEFAULT_PRESET_ID }).preset).toBe(DEFAULT_PRESET_ID)
+    expect(PRESET_IDS).toContain(DEFAULT_PRESET_ID)
   })
 })
 

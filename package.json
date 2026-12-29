@@ -1,17 +1,17 @@
 {
-  "name": "dsh-plugin-sound",
-  "version": "0.1.5",
-  "description": "Play a notification sound when a DeepSeek Harness turn finishes. Bring your own WAV/OGG/MP3 or paste a direct audio URL.",
+  "name": "dsh-sound",
+  "version": "1.0.0",
+  "description": "Play a notification sound when a DeepSeek Harness turn finishes: six synthesized presets (ding-dong doorbell default, pop, bubble, sparkle, chirp, coin), or bring your own WAV/OGG/MP3 / direct audio URL.",
   "type": "module",
   "license": "MIT",
-  "author": "yuunisan",
+  "author": "AnthonyMura",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/yuunisan/dsh-plugin-sound.git"
+    "url": "git+https://github.com/AnthonyMura/dsh-sound.git"
   },
-  "homepage": "https://github.com/yuunisan/dsh-plugin-sound#readme",
+  "homepage": "https://github.com/AnthonyMura/dsh-sound#readme",
   "bugs": {
-    "url": "https://github.com/yuunisan/dsh-plugin-sound/issues"
+    "url": "https://github.com/AnthonyMura/dsh-sound/issues"
   },
   "keywords": [
     "dsh",
@@ -19,7 +19,9 @@
     "plugin",
     "notification",
     "sound",
-    "audio"
+    "audio",
+    "chime",
+    "presets"
   ],
   "main": "lib/index.js",
   "exports": {
@@ -47,7 +49,7 @@
     }
   },
   "engines": {
-    "dsh": ">=0.2.0-rc.1 <0.3.0"
+    "dsh": ">=0.2.0"
   },
   "scripts": {
     "build": "tsdown",

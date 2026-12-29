@@ -11,6 +11,7 @@
  */
 
 import { isPlayableUrl, looksLikeAudioUrl, type SoundSettings, type SoundSource } from './settings.ts'
+import { PRESETS } from './presets.ts'
 
 /** Callbacks the page wires to storage and playback. */
 export interface PanelOptions {
@@ -26,6 +27,8 @@ export interface PanelOptions {
   clipLabel(): string
   /** Play the current sound; resolves to an error message or null. */
   test(): Promise<string | null>
+  /** Audition one preset bank sound; resolves to an error message or null. */
+  preview(presetId: string): Promise<string | null>
 }
 
 const STYLE = `
@@ -138,7 +141,7 @@ export function mountSettingsPanel(options: PanelOptions): () => void {
     const sourceLabel = document.createElement('label')
     sourceLabel.textContent = 'Sound'
     const sources: Array<[SoundSource, string]> = [
-      ['builtin', 'Built-in chime (no file needed)'],
+      ['builtin', 'Built-in sounds (presets, no file needed)'],
       ['file', 'Imported file (WAV / OGG / MP3)'],
       ['url', 'Direct audio URL'],
     ]
@@ -155,6 +158,35 @@ export function mountSettingsPanel(options: PanelOptions): () => void {
       label.textContent = text
       option.append(radio, label)
       sourceRow.append(option)
+    }
+
+    const presetRow = document.createElement('div')
+    presetRow.className = 'row column'
+    const presetLabel = document.createElement('label')
+    presetLabel.textContent = 'Preset'
+    presetRow.append(presetLabel)
+    for (const preset of PRESETS) {
+      const option = document.createElement('div')
+      option.className = 'row'
+      const radio = document.createElement('input')
+      radio.type = 'radio'
+      radio.name = 'dsh-sound-preset'
+      radio.checked = settings.preset === preset.id
+      radio.addEventListener('change', () => { if (radio.checked) update({ preset: preset.id }) })
+      const text = document.createElement('span')
+      text.textContent = preset.label
+      const previewButton = document.createElement('button')
+      previewButton.className = 'action'
+      previewButton.type = 'button'
+      previewButton.textContent = '▶'
+      previewButton.title = `Preview ${preset.label}`
+      previewButton.addEventListener('click', () => {
+        void options.preview(preset.id).then((message) => {
+          if (message !== null) setStatus(message, true)
+        })
+      })
+      option.append(radio, text, previewButton)
+      presetRow.append(option)
     }
 
     const fileRow = document.createElement('div')
@@ -276,7 +308,7 @@ export function mountSettingsPanel(options: PanelOptions): () => void {
     hint.className = 'hint'
     hint.textContent = 'You are responsible for the rights to any audio you import or link. Nothing is uploaded anywhere.'
 
-    panel.append(header, enabled, sourceRow, fileRow, urlRow, volumeRow, hiddenOnly, mainOnly, minRow, actions, status, hint)
+    panel.append(header, enabled, sourceRow, presetRow, fileRow, urlRow, volumeRow, hiddenOnly, mainOnly, minRow, actions, status, hint)
   }
 
   /** Apply one change, persist it, and re-render the panel. */

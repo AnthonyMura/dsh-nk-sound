@@ -13,6 +13,7 @@
  */
 
 import { MAX_SOUND_MS } from './settings.ts'
+import { findPreset } from './presets.ts'
 
 /** A decoded clip, cached until the stored blob changes. */
 interface DecodedClip {
@@ -178,33 +179,19 @@ export class SoundPlayer {
   }
 
   /**
-   * Synthesize the built-in two-tone chime.
+   * Synthesize the named preset from the built-in bank.
+   * @param presetId - preset bank id; unknown ids fall back to the default.
    * @param volume - gain, 0–1.
    * @returns whether playback started.
    */
-  playBuiltin(volume: number): boolean {
+  playPreset(presetId: string, volume: number): boolean {
     const context = audioContext()
     if (context === undefined) return false
     this.stop()
-    const start = context.currentTime
     const gain = context.createGain()
+    gain.gain.value = volume
     gain.connect(context.destination)
-    // A short, soft two-note rise: enough to notice across a room, not a klaxon.
-    gain.gain.setValueAtTime(0.0001, start)
-    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, volume), start + 0.015)
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55)
-    for (const [frequency, offset] of [[880, 0], [1318.5, 0.12]] as const) {
-      const oscillator = context.createOscillator()
-      oscillator.type = 'sine'
-      oscillator.frequency.setValueAtTime(frequency, start + offset)
-      const voice = context.createGain()
-      voice.gain.setValueAtTime(0.0001, start + offset)
-      voice.gain.exponentialRampToValueAtTime(0.9, start + offset + 0.02)
-      voice.gain.exponentialRampToValueAtTime(0.0001, start + offset + 0.4)
-      oscillator.connect(voice).connect(gain)
-      oscillator.start(start + offset)
-      oscillator.stop(start + offset + 0.45)
-    }
+    findPreset(presetId).play(context, gain, context.currentTime)
     return true
   }
 

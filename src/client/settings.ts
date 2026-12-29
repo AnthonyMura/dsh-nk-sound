@@ -4,6 +4,8 @@
  * a corrupt stored value can never take the plugin down.
  */
 
+import { DEFAULT_PRESET_ID, PRESET_IDS } from './presets.ts'
+
 /** Where the sound comes from. */
 export type SoundSource = 'builtin' | 'file' | 'url'
 
@@ -13,6 +15,8 @@ export interface SoundSettings {
   enabled: boolean
   /** Built-in chime, an imported file, or a direct URL. */
   source: SoundSource
+  /** Preset bank id, used when `source === 'builtin'`. */
+  preset: string
   /** Direct audio URL, used when `source === 'url'`. */
   url: string
   /** Playback gain, 0–1. */
@@ -42,6 +46,7 @@ export interface PlayContext {
 export const DEFAULT_SETTINGS: SoundSettings = {
   enabled: true,
   source: 'builtin',
+  preset: DEFAULT_PRESET_ID,
   url: '',
   volume: 0.7,
   onlyWhenHidden: true,
@@ -66,6 +71,9 @@ export function normalizeSettings(raw: unknown): SoundSettings {
   return {
     enabled: input.enabled !== false,
     source,
+    preset: typeof input.preset === 'string' && PRESET_IDS.includes(input.preset)
+      ? input.preset
+      : DEFAULT_PRESET_ID,
     url: typeof input.url === 'string' ? input.url.trim().slice(0, 2048) : '',
     volume: typeof input.volume === 'number' && Number.isFinite(input.volume)
       ? clamp(input.volume, 0, 1)

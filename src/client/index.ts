@@ -57,14 +57,14 @@ export function apply(ctx: PluginContext): void {
     if (settings.source === 'url') {
       if (!isPlayableUrl(settings.url)) {
         if (explicit) return { ok: false, reason: 'Enter an https audio URL first (plain http is only allowed for localhost).' }
-        player.playBuiltin(settings.volume)
+        player.playPreset(settings.preset, settings.volume)
         return { ok: false }
       }
       const result = await player.playUrl(settings.url, settings.volume)
       if (result.ok) return result
       if (explicit) return result
       // For a real turn end, a dead URL must not mean silence.
-      player.playBuiltin(settings.volume)
+      player.playPreset(settings.preset, settings.volume)
       return result
     }
     if (settings.source === 'file' && clip !== undefined) {
@@ -72,13 +72,13 @@ export function apply(ctx: PluginContext): void {
         try {
           await player.prepare(clip.blob)
         } catch {
-          player.playBuiltin(settings.volume)
+          player.playPreset(settings.preset, settings.volume)
           return { ok: true }
         }
       }
       if (player.playClip(settings.volume)) return { ok: true }
     }
-    player.playBuiltin(settings.volume)
+    player.playPreset(settings.preset, settings.volume)
     return { ok: true }
   }
 
@@ -152,6 +152,11 @@ export function apply(ctx: PluginContext): void {
     test: async () => {
       const result = await ring(true)
       return result.ok ? null : (result.reason ?? 'That sound could not be played.')
+    },
+    preview: (presetId: string) => {
+      return player.playPreset(presetId, settings.volume)
+        ? Promise.resolve(null)
+        : Promise.resolve('The browser could not start audio.')
     },
   })
 
