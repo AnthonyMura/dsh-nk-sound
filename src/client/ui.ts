@@ -34,8 +34,8 @@ export interface PanelOptions {
 const STYLE = `
 :host { all: initial; }
 .panel {
-  position: fixed; right: 20px; bottom: 64px; z-index: 2147483000;
-  width: 320px; max-height: 80vh; overflow: auto;
+  position: fixed; right: 60px; top: 50%; transform: translateY(-50%); z-index: 2147483000;
+  width: 320px; max-height: 70vh; overflow: auto;
   font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
   color: #e6e8ee; background: #1b1e26; border: 1px solid #2f3542;
   border-radius: 12px; box-shadow: 0 18px 48px rgba(0,0,0,.45); padding: 14px 16px;
@@ -63,14 +63,20 @@ button.primary:hover { background: #3b7bf5; }
 .status { color: #7dd3a0; font-size: 12px; min-height: 16px; margin-top: 6px; }
 .error { color: #f08a8a; }
 .trigger {
-  position: fixed; right: 20px; bottom: 20px; z-index: 2147483000;
+  position: fixed; right: 14px; top: 50%; transform: translateY(-50%); z-index: 2147483000;
   width: 36px; height: 36px; border-radius: 18px; cursor: pointer;
-  border: 1px solid #39414f; background: #1b1e26; color: #e6e8ee; font-size: 16px;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+  border: 1px solid #39414f; background: #1b1e26;
   box-shadow: 0 6px 20px rgba(0,0,0,.35);
 }
 .trigger:hover { background: #2b3342; }
 .hidden { display: none; }
 `
+
+/** Simplified flat bell, orange body with a pink clapper — no emoji. */
+const BELL_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
+  '<path d="M12 3.2a5.4 5.4 0 0 1 5.4 5.4v3.1l1.7 2.9a.9.9 0 0 1-.78 1.35H5.68a.9.9 0 0 1-.78-1.35l1.7-2.9V8.6A5.4 5.4 0 0 1 12 3.2z" fill="#ff8a3d"/>' +
+  '<path d="M10.2 17.6h3.6a1.8 1.8 0 0 1-3.6 0z" fill="#ff5c8a"/></svg>'
 
 /** Build one labelled checkbox bound to a settings field. */
 function checkbox(label: string, checked: boolean, onChange: (value: boolean) => void): HTMLLabelElement {
@@ -103,7 +109,7 @@ export function mountSettingsPanel(options: PanelOptions): () => void {
   trigger.type = 'button'
   trigger.title = 'Notification sound settings'
   trigger.setAttribute('aria-label', 'Notification sound settings')
-  trigger.textContent = '🔔'
+  trigger.innerHTML = BELL_SVG
 
   const panel = document.createElement('div')
   panel.className = 'panel hidden'

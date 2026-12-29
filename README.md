@@ -1,4 +1,4 @@
-# dsh-sound
+# dsh-nk-sound
 
 A notification sound for the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) Web GUI: hear when a turn finishes, even when the tab is in the background.
 
@@ -35,7 +35,7 @@ The trigger is the Host's own turn-finish status push — the same signal behind
 Requires DSH >= 0.2.0.
 
 ```bash
-dsh plugin add github:AnthonyMura/dsh-sound
+dsh plugin add github:AnthonyMura/dsh-nk-sound
 ```
 
 Then refresh the Web GUI (Ctrl+Shift+R). A 🔔 bell button appears at the bottom-right; click it for the settings panel (master switch, source, preset, volume, policy, Test sound).

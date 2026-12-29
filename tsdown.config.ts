@@ -19,7 +19,7 @@ import type { UserConfig } from 'tsdown'
 
 const configs: UserConfig[] = [
   {
-    name: 'dsh-sound',
+    name: 'dsh-nk-sound',
     entry: { index: 'src/index.ts' },
     outDir: 'lib',
     format: ['esm'],
@@ -29,7 +29,7 @@ const configs: UserConfig[] = [
     clean: true,
   },
   {
-    name: 'dsh-sound/client',
+    name: 'dsh-nk-sound/client',
     entry: { client: 'src/client/index.ts' },
     outDir: 'lib',
     format: 'cjs',
@@ -39,7 +39,7 @@ const configs: UserConfig[] = [
     clean: false,
     outputOptions: {
       entryFileNames: 'client.js',
-      banner: 'window.__ModuleLoader__.load({ id: "dsh-sound", factory: (require) => {',
+      banner: 'window.__ModuleLoader__.load({ id: "dsh-nk-sound", factory: (require) => {',
       footer: 'return module.exports; } });',
       intro: 'var module = { exports: {} }; var exports = module.exports;',
     },
