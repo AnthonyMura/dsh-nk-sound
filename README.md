@@ -32,13 +32,13 @@ The trigger is the Host's own turn-finish status push — the same signal behind
 
 ## Install
 
-Requires DSH >= 0.2.0.
+Requires DSH 0.4.x (0.4.0-rc.1 or newer).
 
 ```bash
 dsh plugin add github:AnthonyMura/dsh-nk-sound
 ```
 
-Then refresh the Web GUI (Ctrl+Shift+R). A 🔔 bell button appears at the bottom-right; click it for the settings panel (master switch, source, preset, volume, policy, Test sound).
+Then refresh the Web GUI (Ctrl+Shift+R). A bell button appears at the right edge, vertically centered; click it for the settings panel (master switch, source, preset, volume, policy, Test sound).
 
 ## Notes
 

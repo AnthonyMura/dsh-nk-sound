@@ -1,4 +1,4 @@
-# lib/ is committed on purpose: `install_bundle github:AnthonyMura/dsh-sound`
+# lib/ is committed on purpose: `install_bundle github:AnthonyMura/dsh-nk-sound`
 # then needs no build step on the user's machine.
 node_modules/
 *.log

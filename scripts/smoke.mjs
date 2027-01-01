@@ -21,7 +21,7 @@ const source = readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8'
 new Function('window', `${source}\n//# sourceURL=dsh-plugin-sound/client.js`)(windowStub)
 
 if (registered === undefined) throw new Error('bundle did not register with __ModuleLoader__')
-if (registered.id !== 'dsh-plugin-sound') throw new Error(`unexpected bundle id: ${registered.id}`)
+if (registered.id !== 'dsh-nk-sound') throw new Error(`unexpected bundle id: ${registered.id}`)
 if (typeof registered.factory !== 'function') throw new Error('factory is not a function')
 
 const exports_ = registered.factory((specifier) => {
@@ -33,4 +33,4 @@ if (!Array.isArray(exports_.inject) || !exports_.inject.includes('remote')) {
   throw new Error(`unexpected inject list: ${JSON.stringify(exports_.inject)}`)
 }
 
-console.log('ok: bundle registers as dsh-plugin-sound with apply() and inject:', exports_.inject.join(', '))
+console.log('ok: bundle registers as dsh-nk-sound with apply() and inject:', exports_.inject.join(', '))
