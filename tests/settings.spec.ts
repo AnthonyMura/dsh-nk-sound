@@ -46,6 +46,14 @@ describe('normalizeSettings', () => {
     expect(normalizeSettings({ preset: DEFAULT_PRESET_ID }).preset).toBe(DEFAULT_PRESET_ID)
     expect(PRESET_IDS).toContain(DEFAULT_PRESET_ID)
   })
+
+  it('keeps a finite icon position and drops anything else', () => {
+    expect(normalizeSettings({ iconPos: { x: 120.5, y: 64 } }).iconPos).toEqual({ x: 120.5, y: 64 })
+    expect(normalizeSettings({}).iconPos).toBeUndefined()
+    expect(normalizeSettings({ iconPos: { x: 'a', y: 2 } }).iconPos).toBeUndefined()
+    expect(normalizeSettings({ iconPos: { x: Number.NaN, y: 2 } }).iconPos).toBeUndefined()
+    expect(normalizeSettings({ iconPos: 'nope' }).iconPos).toBeUndefined()
+  })
 })
 
 describe('isPlayableUrl', () => {

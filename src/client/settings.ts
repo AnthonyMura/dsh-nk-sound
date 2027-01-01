@@ -9,6 +9,12 @@ import { DEFAULT_PRESET_ID, PRESET_IDS } from './presets.ts'
 /** Where the sound comes from. */
 export type SoundSource = 'builtin' | 'file' | 'url'
 
+/** Floating trigger position in viewport pixels; absent means the default spot. */
+export interface IconPosition {
+  x: number
+  y: number
+}
+
 /** Everything the user can change. */
 export interface SoundSettings {
   /** Master switch. */
@@ -27,6 +33,8 @@ export interface SoundSettings {
   onlyMainSession: boolean
   /** Skip turns shorter than this, in milliseconds. */
   minTurnMs: number
+  /** Dragged position of the floating trigger; absent keeps the default spot. */
+  iconPos?: IconPosition
 }
 
 /** Why a finish was silent. `null` means the sound should play. */
@@ -57,6 +65,19 @@ export const DEFAULT_SETTINGS: SoundSettings = {
 const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value))
 
 /**
+ * Validate a stored trigger position. Any shape without two finite numbers is
+ * rejected, so the trigger falls back to its default spot instead of vanishing.
+ * @param raw - unknown candidate value.
+ * @returns the position, or undefined when unusable.
+ */
+export function normalizeIconPos(raw: unknown): IconPosition | undefined {
+  if (typeof raw !== 'object' || raw === null) return undefined
+  const { x, y } = raw as { x?: unknown, y?: unknown }
+  if (typeof x !== 'number' || typeof y !== 'number' || !Number.isFinite(x) || !Number.isFinite(y)) return undefined
+  return { x, y }
+}
+
+/**
  * Coerce anything (stored JSON, hand-edited YAML, another version's shape) into
  * a valid settings object.
  * @param raw - unknown candidate value.
@@ -83,6 +104,7 @@ export function normalizeSettings(raw: unknown): SoundSettings {
     minTurnMs: typeof input.minTurnMs === 'number' && Number.isFinite(input.minTurnMs)
       ? clamp(Math.round(input.minTurnMs), 0, 600_000)
       : DEFAULT_SETTINGS.minTurnMs,
+    iconPos: normalizeIconPos(input.iconPos),
   }
 }
 

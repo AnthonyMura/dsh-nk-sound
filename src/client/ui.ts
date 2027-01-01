@@ -34,7 +34,7 @@ export interface PanelOptions {
 const STYLE = `
 :host { all: initial; }
 .panel {
-  position: fixed; right: 60px; top: 50%; transform: translateY(-50%); z-index: 2147483000;
+  position: fixed; z-index: 2147483000;
   width: 320px; max-height: 70vh; overflow: auto;
   font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--dsw-alias-label-primary, #e6e8ee);
@@ -72,6 +72,7 @@ button.primary:hover { filter: brightness(1.12); }
   position: fixed; right: 14px; top: 50%; transform: translateY(-50%); z-index: 2147483000;
   width: 36px; height: 36px; border-radius: 18px; cursor: pointer;
   display: flex; align-items: center; justify-content: center; padding: 0;
+  touch-action: none; user-select: none;
   border: 1px solid var(--dsw-alias-border-l2, #39414f);
   background: var(--dsw-alias-bg-layer-1, #1b1e26);
   box-shadow: 0 6px 20px rgba(0,0,0,.35);
@@ -332,9 +333,111 @@ export function mountSettingsPanel(options: PanelOptions): () => void {
     if (rerender) render()
   }
 
+  /** Trigger size in pixels; mirrors the .trigger CSS. */
+  const TRIGGER_SIZE = 36
+  /** Pointer travel below which a press still counts as a click. */
+  const DRAG_THRESHOLD = 4
+
+  let suppressClick = false
+
+  /** Clamp a position so the trigger stays fully on screen. */
+  function clampTriggerPos(x: number, y: number): { x: number, y: number } {
+    return {
+      x: Math.min(Math.max(x, 0), Math.max(0, globalThis.innerWidth - TRIGGER_SIZE)),
+      y: Math.min(Math.max(y, 0), Math.max(0, globalThis.innerHeight - TRIGGER_SIZE)),
+    }
+  }
+
+  /** Move the trigger to a viewport position and drop the default anchoring. */
+  function setTriggerPos(x: number, y: number): void {
+    const pos = clampTriggerPos(x, y)
+    trigger.style.left = `${Math.round(pos.x)}px`
+    trigger.style.top = `${Math.round(pos.y)}px`
+    trigger.style.right = 'auto'
+    trigger.style.transform = 'none'
+  }
+
+  /** Anchor the open panel beside the trigger, on the side with more room. */
+  function placePanel(): void {
+    if (panel.classList.contains('hidden')) return
+    const rect = trigger.getBoundingClientRect()
+    const gap = 10
+    const panelWidth = 320
+    const leftRoom = rect.left - gap - panelWidth
+    const rightRoom = globalThis.innerWidth - rect.right - gap - panelWidth
+    let left = leftRoom >= 0 ? rect.left - gap - panelWidth
+      : rightRoom >= 0 ? rect.right + gap
+      : Math.max(8, (globalThis.innerWidth - panelWidth) / 2)
+    left = Math.min(Math.max(left, 8), Math.max(8, globalThis.innerWidth - panelWidth - 8))
+    const height = panel.offsetHeight
+    let top = rect.top + rect.height / 2 - height / 2
+    top = Math.min(Math.max(top, 8), Math.max(8, globalThis.innerHeight - height - 8))
+    panel.style.left = `${Math.round(left)}px`
+    panel.style.top = `${Math.round(top)}px`
+  }
+
+  /** Persist the trigger's current position through the settings store. */
+  function persistTriggerPos(): void {
+    const rect = trigger.getBoundingClientRect()
+    options.save({ ...options.getSettings(), iconPos: { x: Math.round(rect.left), y: Math.round(rect.top) } })
+  }
+
+  interface DragState {
+    pointerId: number
+    startX: number
+    startY: number
+    origX: number
+    origY: number
+    moved: boolean
+  }
+  let drag: DragState | undefined
+
+  trigger.addEventListener('pointerdown', (event: PointerEvent) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    const rect = trigger.getBoundingClientRect()
+    drag = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, origX: rect.left, origY: rect.top, moved: false }
+    trigger.setPointerCapture(event.pointerId)
+  })
+
+  trigger.addEventListener('pointermove', (event: PointerEvent) => {
+    if (drag === undefined || event.pointerId !== drag.pointerId) return
+    const dx = event.clientX - drag.startX
+    const dy = event.clientY - drag.startY
+    if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return
+    drag.moved = true
+    setTriggerPos(drag.origX + dx, drag.origY + dy)
+    placePanel()
+  })
+
+  const endDrag = (event: PointerEvent): void => {
+    if (drag === undefined || event.pointerId !== drag.pointerId) return
+    const moved = drag.moved
+    drag = undefined
+    if (trigger.hasPointerCapture(event.pointerId)) trigger.releasePointerCapture(event.pointerId)
+    if (moved) {
+      suppressClick = true
+      persistTriggerPos()
+      placePanel()
+    }
+  }
+  trigger.addEventListener('pointerup', endDrag)
+  trigger.addEventListener('pointercancel', endDrag)
+
+  // Restore the dragged position, and keep it on screen when the window changes.
+  const savedPos = options.getSettings().iconPos
+  if (savedPos !== undefined) setTriggerPos(savedPos.x, savedPos.y)
+  const onResize = (): void => {
+    const rect = trigger.getBoundingClientRect()
+    const clamped = clampTriggerPos(rect.left, rect.top)
+    if (clamped.x !== rect.left || clamped.y !== rect.top) setTriggerPos(clamped.x, clamped.y)
+    placePanel()
+  }
+  globalThis.addEventListener('resize', onResize)
+
   trigger.addEventListener('click', () => {
+    if (suppressClick) { suppressClick = false; return }
     const open = panel.classList.contains('hidden')
-    if (open) render()
+    if (open) { render(); placePanel() }
     panel.classList.toggle('hidden', !open)
   })
 
@@ -343,6 +446,7 @@ export function mountSettingsPanel(options: PanelOptions): () => void {
 
   return () => {
     host.remove()
+    globalThis.removeEventListener('resize', onResize)
     if (statusTimer !== undefined) clearTimeout(statusTimer)
   }
 }
